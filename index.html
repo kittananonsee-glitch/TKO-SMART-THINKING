@@ -46,7 +46,7 @@
         <div class="st-actions"><span class="pill-st">Start with “WHY”</span><button type="button" class="btn btn-ghost" id="btnStEdit" aria-pressed="false">✎ แสดงช่องข้อความ</button></div>
       </div>
 
-      <div class="st-map" id="stMap">
+      <div class="st-map st-editable" id="stMap">
         <svg viewBox="0 0 1100 700" role="img" aria-labelledby="stMapTitle">
           <title id="stMapTitle">กรอบความคิด TKO ในรูปโลโก้ ตัว T คือแกนความรู้สู่ทักษะและเส้นทางชีวิต ตัว K ขาชี้ขึ้นคือโอกาส ขาชี้ลงคือความเสี่ยง ตัว O คือวงกลม WHY HOW WHAT ที่มี Passion Done Pay ตัดกันที่ TKO</title>
           <defs>
@@ -78,7 +78,7 @@
           <circle cx="252" cy="337" r="9" class="st-node"/>
 
           <!-- dashed boxes behind each fillable slot (drawn by app.js) -->
-          <g id="stSlots"></g>
+          <g class="st-slots"></g>
 
           <!-- fillable text slots: one line per row, first row bold -->
           <g class="st-txt">
@@ -180,19 +180,44 @@
 
       <div class="st-path">
         <div class="st-path-text">
-          <h4>เส้นทางจริงไม่ใช่เส้นตรง</h4>
-          <p>ขึ้นลงตามจังหวะชีวิต แต่ถ้า R และ N ยังทำงาน เส้นจะไต่สูงขึ้นเสมอ — อุปสรรคคือที่มาของปัญญา</p>
+          <h4>เส้นทางจริงไม่ใช่เส้นตรง · Life Asset &amp; Business Cycle</h4>
+          <p>ขึ้นลงเป็นคลื่น 1 → 5 แล้วปรับฐาน A → B → C ก่อนวนกลับไปเริ่มรอบใหม่ที่หมายเลข 1 — คลิกข้อความในกราฟเพื่อแก้ไขได้</p>
         </div>
-        <svg viewBox="0 0 1000 200" role="img" aria-label="กราฟเส้นซิกแซกที่ไต่สูงขึ้น จากจุดเริ่มต้น ผ่านอุปสรรค โอกาส และปัญญา ไปสู่ความสำเร็จ" class="st-zig">
-          <path d="M 20 180 C 320 176, 640 140, 980 20" class="st-ideal"/>
-          <path d="M 20 180 L 150 110 L 230 150 L 380 80 L 460 125 L 610 30 L 680 75 L 760 45 L 840 100 L 980 20" class="st-real"/>
-          <circle cx="20" cy="180" r="7" fill="#fb5c70"/><circle cx="980" cy="20" r="7" fill="#fb5c70"/>
-          <g class="st-txt st-zig-t" text-anchor="middle">
-            <text x="20" y="200">เริ่มต้น</text><text x="150" y="98">ก้าวแรก</text><text x="230" y="172">อุปสรรค</text>
-            <text x="380" y="68">โอกาส</text><text x="460" y="147">ปัญญา</text><text x="610" y="18">กำไร</text>
-            <text x="966" y="14" class="st-red st-b" text-anchor="end">ความสำเร็จ</text>
-          </g>
-        </svg>
+        <div class="st-wave st-editable" id="stWave">
+          <svg viewBox="0 0 1100 670" role="img" aria-labelledby="stWaveTitle">
+            <title id="stWaveTitle">กราฟคลื่นวงจรชีวิตและธุรกิจ จากเริ่มต้น ขึ้นลงผ่านหมายเลข 1 ถึง 5 แล้วปรับฐาน A B C ก่อนวนกลับไปหมายเลข 1</title>
+            <defs>
+              <marker id="stWaveHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f26b1d"/></marker>
+            </defs>
+            <line x1="520" y1="210" x2="1000" y2="210" class="st-level"/>
+            <line x1="590" y1="285" x2="1000" y2="285" class="st-level"/>
+            <path d="M1050 215 C 1120 740, 120 740, 190 382" class="st-loop" marker-end="url(#stWaveHead)"/>
+            <line x1="985" y1="285" x2="1046" y2="222" class="st-loop" marker-end="url(#stWaveHead)"/>
+            <polyline points="60,470 200,360 270,420 520,210 590,285 760,130 840,210 900,170 985,285" class="st-real"/>
+            <circle cx="60" cy="470" r="8" class="st-wstart"/>
+            <g class="st-wbadge"><circle cx="200" cy="360" r="13"/><text x="200" y="365">1</text></g>
+            <g class="st-wbadge"><circle cx="270" cy="420" r="13"/><text x="270" y="425">2</text></g>
+            <g class="st-wbadge"><circle cx="520" cy="210" r="13"/><text x="520" y="215">3</text></g>
+            <g class="st-wbadge"><circle cx="590" cy="285" r="13"/><text x="590" y="290">4</text></g>
+            <g class="st-wbadge"><circle cx="760" cy="130" r="13"/><text x="760" y="135">5</text></g>
+            <g class="st-wbadge"><circle cx="840" cy="210" r="13"/><text x="840" y="215">A</text></g>
+            <g class="st-wbadge"><circle cx="900" cy="170" r="13"/><text x="900" y="175">B</text></g>
+            <g class="st-wbadge"><circle cx="985" cy="285" r="13"/><text x="985" y="290">C</text></g>
+            <g class="st-slots"></g>
+            <g class="st-txt" text-anchor="middle">
+              <text x="60" y="502" data-k="waveStart" data-default="เริ่มต้น"></text>
+              <text x="200" y="280" data-k="wave1" data-default="ความเจ็บปวด|(วางแผนสร้างระบบ|และผลิตภัณฑ์ใหม่)"></text>
+              <text x="270" y="455" data-k="wave2" data-default="ลงมือทำ|(สร้าง - ประกอบ -|ทดสอบ - ส่งออก)"></text>
+              <text x="520" y="150" data-k="wave3" data-default="คำดูถูก ตำหนิ เหยียดหยาม|(ตลาดยังไม่รู้จัก)"></text>
+              <text x="590" y="320" data-k="wave4" data-default="มีวินัย มุ่งมั่น ไม่ท้อ|(ตลาดรู้จัก มีคุณค่า|และมีมูลค่า)"></text>
+              <text x="760" y="70" data-k="wave5" data-default="ประสบความสำเร็จ|(เป็นที่รู้จักและสินค้าขายดี)"></text>
+              <text x="840" y="245" data-k="waveA" data-default="รักษาคุณภาพ|(ยอดตก ราคาตก มีคนทำเยอะ)"></text>
+              <text x="900" y="110" data-k="waveB" data-default="ปรับตัวตามสถานการณ์|(มองทิศทางตลาดใหม่)"></text>
+              <text x="970" y="320" data-k="waveC" data-default="หมดยุคและล้าสมัย|(มองโอกาสสร้างสินค้า|และบริการใหม่)"></text>
+              <text x="620" y="586" class="st-orange" data-k="waveLoop" data-default="↺ วน Loop กลับไปหมายเลข 1|Life Asset and Business Cycle"></text>
+            </g>
+          </svg>
+        </div>
       </div>
     </section>
 
