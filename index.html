@@ -43,99 +43,88 @@
           <p class="st-kicker">แผนที่นำทางกรอบความคิดของ Mr.Kittanan — มันคือตัวตนของ Mr.Kittanan</p>
           <h2 class="st-title" id="stTitle">TKO SMART THIN<span class="st-q">?</span>K</h2>
         </div>
-        <span class="pill-st">Start with “WHY”</span>
+        <div class="st-actions"><span class="pill-st">Start with “WHY”</span><button type="button" class="btn btn-ghost" id="btnStEdit" aria-pressed="false">✎ แสดงช่องข้อความ</button></div>
       </div>
 
-      <div class="st-map">
-        <svg viewBox="0 0 1000 640" role="img" aria-labelledby="stMapTitle">
-          <title id="stMapTitle">กรอบความคิด TKO: เส้นทางชีวิตทางซ้าย วงกลม WHY HOW WHAT ตรงกลาง มี Passion Done Pay ตัดกันที่ TKO และแกนความรู้สู่ทักษะทางขวา</title>
-          <!-- life path -->
-          <g class="st-line">
-            <line x1="40" y1="70" x2="230" y2="70" class="st-past"/>
-            <line x1="20" y1="120" x2="330" y2="120"/>
-            <line x1="110" y1="70" x2="110" y2="600"/>
-            <line x1="110" y1="330" x2="329" y2="139"/>
-            <line x1="110" y1="330" x2="329" y2="521"/>
-            <line x1="110" y1="600" x2="400" y2="600" class="st-endless"/>
-            <line x1="122" y1="330" x2="242" y2="330" class="st-arrow" marker-end="url(#stHead)"/>
-          </g>
+      <div class="st-map" id="stMap">
+        <svg viewBox="0 0 1100 700" role="img" aria-labelledby="stMapTitle">
+          <title id="stMapTitle">กรอบความคิด TKO ในรูปโลโก้ ตัว T คือแกนความรู้สู่ทักษะและเส้นทางชีวิต ตัว K ขาชี้ขึ้นคือโอกาส ขาชี้ลงคือความเสี่ยง ตัว O คือวงกลม WHY HOW WHAT ที่มี Passion Done Pay ตัดกันที่ TKO</title>
           <defs>
-            <marker id="stHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fb5c70"/></marker>
+            <linearGradient id="stGrad" gradientUnits="userSpaceOnUse" x1="29" y1="0" x2="642" y2="0">
+              <stop offset="0" stop-color="#4a74c9"/><stop offset=".55" stop-color="#2f8fbf"/><stop offset="1" stop-color="#22c3a6"/>
+            </linearGradient>
+            <marker id="stHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f26b1d"/></marker>
           </defs>
-          <!-- circle -->
-          <circle cx="520" cy="330" r="270" class="st-what"/>
-          <circle cx="520" cy="330" r="200" class="st-how"/>
-          <circle cx="520" cy="330" r="130" class="st-why"/>
-          <circle cx="480" cy="302" r="62" class="st-v st-v-passion"/>
-          <circle cx="560" cy="302" r="62" class="st-v st-v-done"/>
-          <circle cx="520" cy="372" r="62" class="st-v st-v-pay"/>
-          <circle cx="520" cy="326" r="24" class="st-core"/>
-          <text x="520" y="331" class="st-core-t">TKO</text>
-          <!-- dots -->
-          <g class="st-dot">
-            <circle cx="110" cy="120" r="8"/><circle cx="110" cy="330" r="8"/><circle cx="110" cy="70" r="6" opacity=".5"/>
-            <circle cx="329" cy="139" r="8"/><circle cx="329" cy="521" r="8"/>
-          </g>
-          <!-- circle text -->
-          <g class="st-txt" text-anchor="middle">
-            <text x="520" y="42" class="st-h">Start with “<tspan class="st-red">WHY</tspan>”</text>
-            <text x="640" y="72" class="st-red st-b" text-anchor="start">ความสุขที่ยั่งยืน</text>
-            <text x="520" y="100" class="st-what-t">เป้าหมาย 5 ปี → เริ่มต้นสิ่งใหม่</text>
-            <text x="520" y="574" class="st-what-t">ความรู้ → ทักษะ → งาน</text>
-            <text x="755" y="292" class="st-what-t st-s">สุขภาพ</text>
-            <text x="755" y="310" class="st-what-t st-s">+</text>
-            <text x="755" y="328" class="st-what-t st-s">ท่องเที่ยว</text>
-            <text x="755" y="346" class="st-what-t st-s">+</text>
-            <text x="755" y="364" class="st-what-t st-s">แบ่งปัน</text>
-            <text x="285" y="335" class="st-what-t st-s">เริ่มต้น</text>
-            <text x="520" y="172" class="st-how-t">ทำสิ่งที่ชอบ → ทำได้จริง</text>
-            <text x="520" y="500" class="st-how-t">ทำสิ่งที่ถนัด (สร้างคุณค่า)</text>
-            <text x="520" y="232" class="st-red st-b st-f">Y = X(1+R)<tspan dy="-7" font-size="10">N</tspan></text>
-            <text x="468" y="290" class="st-b st-passion">Passion</text>
-            <text x="468" y="306" class="st-xs">(หลงใหล)</text>
-            <text x="572" y="290" class="st-b st-done">Done</text>
-            <text x="572" y="306" class="st-xs">(ทำได้จริง)</text>
-            <text x="520" y="398" class="st-b st-pay">Pay</text>
-            <text x="520" y="414" class="st-xs">(หาเลี้ยงชีพ)</text>
-          </g>
-          <g class="st-badges">
-            <rect x="571" y="390" width="42" height="20" rx="10" class="st-bd-why"/><text x="592" y="404">WHY</text>
-            <rect x="616" y="436" width="42" height="20" rx="10" class="st-bd-how"/><text x="637" y="450">HOW</text>
-            <rect x="662" y="485" width="48" height="20" rx="10" class="st-bd-what"/><text x="686" y="499">WHAT</text>
-          </g>
-          <!-- life path labels -->
-          <g class="st-txt" text-anchor="start">
-            <text x="236" y="75" class="st-xs">อดีต</text>
-            <text x="20" y="108" class="st-xs st-b2">ปัจจุบัน</text>
-            <text x="125" y="190" class="st-b">เส้นทางชีวิต</text>
-            <text x="125" y="207" class="st-s2">สิ่งใหม่ ไม่รู้จบ</text>
-            <text x="94" y="320" class="st-b" text-anchor="end">จุดตั้งต้น</text>
-            <text x="94" y="337" class="st-s2" text-anchor="end">สิ่งที่มีวันนี้</text>
-            <text x="182" y="318" class="st-xs st-red" text-anchor="middle">นำสู่การลงมือ</text>
-            <text x="125" y="528" class="st-b">ความรู้ / ประสบการณ์</text>
-            <text x="98" y="605" class="st-b" text-anchor="end">ไม่สิ้นสุด …</text>
-          </g>
-          <!-- knowledge T -->
+
+          <!-- O : concentric rings -->
+          <circle cx="800" cy="330" r="270" class="st-what"/>
+          <circle cx="800" cy="330" r="200" class="st-how"/>
+          <circle cx="800" cy="330" r="130" class="st-why"/>
+          <circle cx="760" cy="302" r="62" class="st-v st-v-passion"/>
+          <circle cx="840" cy="302" r="62" class="st-v st-v-done"/>
+          <circle cx="800" cy="372" r="62" class="st-v st-v-pay"/>
+          <circle cx="800" cy="326" r="24" class="st-core"/>
+          <text x="800" y="331" class="st-core-t">TKO</text>
+
+          <!-- T + K : hollow outlined letters, traced from the TKO logo -->
+          <path d="M490 60 H29 V157 H206 V600 H298 V368 L531 597 H642" class="st-letter"/>
+          <path d="M394 151 H298 V306 L543 60 H642" class="st-letter"/>
+          <path d="M506 225 L397 337 L518 457" class="st-letter"/>
           <g class="st-line">
-            <line x1="810" y1="120" x2="970" y2="120"/>
-            <line x1="890" y1="120" x2="890" y2="600"/>
-            <line x1="925" y1="140" x2="925" y2="236" class="st-arrow" marker-end="url(#stHead)"/>
-            <line x1="925" y1="540" x2="925" y2="444" class="st-arrow" marker-end="url(#stHead)"/>
+            <line x1="222" y1="180" x2="222" y2="262" class="st-arrow" marker-end="url(#stHead)"/>
+            <line x1="222" y1="560" x2="222" y2="478" class="st-arrow" marker-end="url(#stHead)"/>
+            <line x1="414" y1="337" x2="518" y2="337" class="st-arrow" marker-end="url(#stHead)"/>
           </g>
-          <g class="st-txt" text-anchor="middle">
-            <text x="890" y="98" class="st-b">ความรู้ <tspan class="st-s2">(ภูมิคุ้มกัน)</tspan></text>
-            <text x="935" y="195" class="st-s2" text-anchor="start">นามธรรม</text>
-            <text x="935" y="497" class="st-s2" text-anchor="start">รูปธรรม</text>
-            <text x="878" y="322" class="st-b" text-anchor="end">ทักษะ</text>
-            <text x="878" y="340" class="st-xs" text-anchor="end">(ปรุงอาหาร</text>
-            <text x="878" y="356" class="st-xs" text-anchor="end">อร่อย)</text>
+          <circle cx="252" cy="337" r="9" class="st-node"/>
+
+          <!-- dashed boxes behind each fillable slot (drawn by app.js) -->
+          <g id="stSlots"></g>
+
+          <!-- fillable text slots: one line per row, first row bold -->
+          <g class="st-txt">
+            <text x="29" y="38" class="st-title-t" data-k="tkoTitle" data-default="TKO (Thinking Knowledge Outcome)"></text>
+            <text x="800" y="40" class="st-h" text-anchor="middle">Start with “<tspan class="st-orange">WHY</tspan>”</text>
+            <text x="200" y="102" text-anchor="middle" data-k="tBar" data-default="ความรู้ (ภูมิคุ้มกัน)"></text>
+            <text x="232" y="226" data-k="abstract" data-default="นามธรรม"></text>
+            <text x="232" y="524" data-k="concrete" data-default="รูปธรรม"></text>
+            <text x="190" y="236" text-anchor="end" data-k="path" data-default="เส้นทางชีวิต|สิ่งใหม่ ไม่รู้จบ"></text>
+            <text x="190" y="332" text-anchor="end" data-k="start" data-default="จุดตั้งต้น|สิ่งที่มีวันนี้"></text>
+            <text x="190" y="460" text-anchor="end" data-k="exp" data-default="ความรู้ /|ประสบการณ์"></text>
+            <text x="440" y="234" text-anchor="middle" transform="rotate(-45 440 229)" class="st-opp st-lg" data-k="opportunity" data-default="↗ โอกาส"></text>
+            <text x="440" y="450" text-anchor="middle" transform="rotate(45 440 445)" class="st-risk st-lg" data-k="risk" data-default="↘ ความเสี่ยง"></text>
+            <text x="466" y="324" text-anchor="middle" class="st-orange st-small" data-k="toAction" data-default="นำสู่การลงมือ"></text>
+            <text x="252" y="628" text-anchor="middle" data-k="skill" data-default="ทักษะ|(ปรุงอาหาร อร่อย)|ไม่สิ้นสุด …"></text>
+            <text x="748" y="290" text-anchor="middle" class="st-passion" data-k="passion" data-default="Passion|(หลงใหล)"></text>
+            <text x="852" y="290" text-anchor="middle" class="st-done" data-k="done" data-default="Done|(ทำได้จริง)"></text>
+            <text x="800" y="398" text-anchor="middle" class="st-pay" data-k="pay" data-default="Pay|(หาเลี้ยงชีพ)"></text>
+          </g>
+
+          <!-- ring text: each row becomes one segment, spread evenly around the ring -->
+          <g class="st-ring st-ring-what" data-k="ringWhat" data-cx="800" data-cy="330" data-r="235"
+             data-default="เป้าหมาย 5 ปี → เริ่มต้นสิ่งใหม่|ความสุขที่ยั่งยืน|สุขภาพ + ท่องเที่ยว + แบ่งปัน|ความรู้ → ทักษะ → งาน|เริ่มต้น"></g>
+          <g class="st-ring st-ring-how" data-k="ringHow" data-cx="800" data-cy="330" data-r="165"
+             data-default="ทำสิ่งที่ชอบ → ทำได้จริง|ทำสิ่งที่ถนัด (สร้างคุณค่า)"></g>
+
+          <!-- ring names sit on the orange rings -->
+          <g class="st-badges">
+            <rect x="871" y="411" width="44" height="20" rx="10" class="st-bd-why"/><text x="893" y="425">WHY</text>
+            <rect x="920" y="461" width="44" height="20" rx="10" class="st-bd-how"/><text x="942" y="475">HOW</text>
+            <rect x="967" y="510" width="50" height="20" rx="10" class="st-bd-what"/><text x="992" y="524">WHAT</text>
+          </g>
+
+          <!-- brand -->
+          <g class="st-brand">
+            <line x1="1010" y1="556" x2="1030" y2="556"/>
+            <text x="1010" y="578" class="st-brand-a">iMATOMs</text>
+            <text x="1010" y="596" class="st-brand-b">TECH</text>
           </g>
         </svg>
       </div>
+      <p class="st-edit-hint" id="stEditHint">คลิกข้อความใดก็ได้ในแผนที่เพื่อพิมพ์ใหม่ · Enter บันทึก · Shift+Enter ขึ้นบรรทัดใหม่ · ข้อความในวงแหวน 1 บรรทัด = 1 ช่วง ระบบจะแบ่งรอบวงให้เท่ากัน · เว้นว่างเพื่อกลับเป็นค่าเดิม</p>
 
       <div class="st-notes-head">
         <h3 class="st-sub-title"><span data-icon="target" class="ic-amber"></span>รายละเอียดเพิ่มเติม</h3>
-        <p class="section-sub">พิมพ์ได้ทุกช่อง บันทึกอัตโนมัติในเบราว์เซอร์ และรวมอยู่ในไฟล์สำรองข้อมูล</p>
+        <p class="section-sub">แก้หัวข้อและพิมพ์รายละเอียดได้ทุกช่อง เพิ่มช่องใหม่ได้ บันทึกอัตโนมัติและรวมอยู่ในไฟล์สำรองข้อมูล</p>
       </div>
       <div class="st-notes" id="stNotes"></div>
 
