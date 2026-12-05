@@ -72,21 +72,29 @@
       metrics
     };
   }
-  // TKO SMART THIN?K: ใช้หัวข้อจาก data.js เสมอ แต่เก็บข้อความที่ผู้ใช้พิมพ์และค่าสมการไว้
+  // TKO SMART THIN?K: ช่องรายละเอียด (แก้หัวข้อ/เพิ่ม/ลบได้), ค่าสมการ และข้อความในแผนที่ที่ผู้ใช้แก้
   const EQ_LIMITS = { x: [10, 1000], r: [1, 30], n: [1, 30], focus: [1, 10], patience: [1, 10], time: [1, 10], diverts: [1, 10] };
+  const NOTE_TONES = ['red', 'purple', 'amber', 'blue', 'green', 'white'];
   function normalizeSmartThink(st, base) {
     const saved = st && typeof st === 'object' ? st : {};
-    const savedNotes = Array.isArray(saved.notes) ? saved.notes : [];
-    const notes = base.notes.map((n) => {
-      const hit = savedNotes.find((s) => s && s.id === n.id);
-      return { ...n, text: hit && typeof hit.text === 'string' ? hit.text : n.text };
-    });
+    const src = Array.isArray(saved.notes) && saved.notes.length ? saved.notes : base.notes;
+    const notes = src.filter((n) => n && typeof n === 'object').map((n, i) => ({
+      id: String(n.id || `note-${i + 1}`),
+      title: String(n.title ?? ''),
+      prompt: String(n.prompt ?? ''),
+      tone: NOTE_TONES.includes(n.tone) ? n.tone : 'blue',
+      text: String(n.text ?? '')
+    }));
     const equation = {};
     Object.entries(EQ_LIMITS).forEach(([k, [lo, hi]]) => {
       const v = num(saved.equation && saved.equation[k]);
       equation[k] = v === null ? base.equation[k] : Math.min(hi, Math.max(lo, v));
     });
-    return { notes, equation };
+    const labels = {};
+    if (saved.labels && typeof saved.labels === 'object') {
+      Object.entries(saved.labels).forEach(([k, v]) => { if (typeof v === 'string' && v.trim()) labels[k] = v; });
+    }
+    return { notes, equation, labels };
   }
 
   function load() {
@@ -388,25 +396,227 @@
 
   // ---------- TKO SMART THIN?K ----------
   let noteTimer;
+  const saveSoon = () => { clearTimeout(noteTimer); noteTimer = setTimeout(save, 400); };
   function renderSmartThinkNotes() {
     const wrap = $('#stNotes');
     if (!wrap) return;
     wrap.innerHTML = '';
-    state.smartThink.notes.forEach((n) => {
-      const el = document.createElement('label');
+    const notes = state.smartThink.notes;
+    notes.forEach((n) => {
+      const el = document.createElement('div');
       el.className = 'st-note';
       el.style.setProperty('--tone', n.tone === 'white' ? '#c7cfdd' : (TONES[n.tone] || TONES.blue));
-      el.innerHTML = `<span class="st-note-title">${esc(n.title)}</span>
-        <span class="st-note-prompt">${esc(n.prompt)}</span>
-        <textarea rows="4" placeholder="• พิมพ์รายละเอียดที่นี่…"></textarea>`;
+      el.innerHTML = `<div class="st-note-top">
+          <input class="st-note-title" type="text" aria-label="หัวข้อ" placeholder="หัวข้อ">
+          <button type="button" class="st-note-del" aria-label="ลบช่องนี้" title="ลบช่องนี้">×</button>
+        </div>
+        <input class="st-note-prompt" type="text" aria-label="คำอธิบายหัวข้อ" placeholder="คำอธิบายสั้น ๆ">
+        <textarea rows="4" aria-label="รายละเอียด" placeholder="• พิมพ์รายละเอียดที่นี่…"></textarea>`;
+      const [title, prompt] = el.querySelectorAll('input');
       const ta = el.querySelector('textarea');
-      ta.value = n.text || '';
-      ta.addEventListener('input', () => {
-        n.text = ta.value;
-        clearTimeout(noteTimer);
-        noteTimer = setTimeout(save, 400);
+      title.value = n.title; prompt.value = n.prompt; ta.value = n.text;
+      title.addEventListener('input', () => { n.title = title.value; saveSoon(); });
+      prompt.addEventListener('input', () => { n.prompt = prompt.value; saveSoon(); });
+      ta.addEventListener('input', () => { n.text = ta.value; saveSoon(); });
+      el.querySelector('.st-note-del').addEventListener('click', () => {
+        if (!confirm(`ลบช่อง "${n.title || 'ไม่มีหัวข้อ'}" และข้อความในช่องนี้?`)) return;
+        state.smartThink.notes = state.smartThink.notes.filter((x) => x !== n);
+        save();
+        renderSmartThinkNotes();
       });
       wrap.appendChild(el);
+    });
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'st-note-add';
+    add.textContent = '+ เพิ่มช่องรายละเอียด';
+    add.addEventListener('click', () => {
+      state.smartThink.notes.push({
+        id: `note-${Date.now()}`, title: 'หัวข้อใหม่', prompt: '',
+        tone: NOTE_TONES[notes.length % NOTE_TONES.length], text: ''
+      });
+      save();
+      renderSmartThinkNotes();
+      const titles = wrap.querySelectorAll('.st-note-title');
+      const last = titles[titles.length - 1];
+      if (last) { last.focus(); last.select(); }
+    });
+    wrap.appendChild(add);
+  }
+
+  // ข้อความในแผนที่: แต่ละช่อง (data-k) มีค่าเริ่มต้นใน data-default ("|" = ขึ้นบรรทัดใหม่)
+  // ค่าที่ผู้ใช้แก้เก็บใน state.smartThink.labels[k] โดยใช้ "\n" คั่นบรรทัด
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const LEGACY_SUBS = { start: ['startSub'], path: ['pathSub'], exp: ['expSub'], skill: ['skillSub', 'endless'],
+    passion: ['passionSub'], done: ['doneSub'], pay: ['paySub'] };
+  const slotDefault = (el) => (el.dataset.default || '').split('|').join('\n');
+  const slotValue = (el) => state.smartThink.labels[el.dataset.k] || slotDefault(el);
+  const slotLines = (el) => slotValue(el).split('\n').map((l) => l.trim()).filter(Boolean);
+
+  function migrateLegacyLabels() {
+    const L = state.smartThink.labels;
+    let changed = false;
+    Object.entries(LEGACY_SUBS).forEach(([k, subs]) => {
+      if (!subs.some((x) => x in L)) return;
+      const el = document.querySelector(`#stMap [data-k="${k}"]`);
+      const defs = el ? slotDefault(el).split('\n') : [];
+      const lines = [L[k] || defs[0] || ''];
+      subs.forEach((x, i) => { lines.push(L[x] || defs[i + 1] || ''); delete L[x]; });
+      L[k] = lines.filter(Boolean).join('\n');
+      changed = true;
+    });
+    if (changed) save();
+  }
+
+  function renderTextSlot(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    const x = el.getAttribute('x');
+    slotLines(el).forEach((line, i) => {
+      const t = document.createElementNS(SVG_NS, 'tspan');
+      t.setAttribute('x', x);
+      if (i) t.setAttribute('dy', i === 1 ? '1.35em' : '1.25em');
+      t.setAttribute('class', i ? 'st-line-sub' : 'st-line-main');
+      t.textContent = line;
+      el.appendChild(t);
+    });
+  }
+
+  // วงแหวน: 1 บรรทัด = 1 ช่วง แบ่งรอบวงเท่า ๆ กัน ครึ่งล่างกลับทิศให้อ่านได้ไม่กลับหัว
+  function renderRing(g) {
+    while (g.firstChild) g.removeChild(g.firstChild);
+    const cx = +g.dataset.cx, cy = +g.dataset.cy, r = +g.dataset.r;
+    const items = slotLines(g);
+    const n = items.length || 1;
+    // เว้นช่องว่างไว้ที่มุมล่างขวา (135°) ให้ป้าย WHY / HOW / WHAT และให้ช่วงแรกอยู่ใกล้ด้านบนที่สุด
+    const step = 360 / n;
+    const gap = ((68 / r) * 180) / Math.PI;
+    const span = n === 1 ? 360 - gap : Math.min(step * 0.94, step - gap);
+    let start = 135 + step / 2;
+    start -= Math.round(start / step) * step;
+    const pt = (deg, rr) => {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      return [(cx + rr * Math.cos(rad)).toFixed(1), (cy + rr * Math.sin(rad)).toFixed(1)];
+    };
+    items.forEach((label, i) => {
+      const mid = start + step * i;
+      const norm = ((mid % 360) + 360) % 360;
+      const bottom = norm > 90 && norm < 270;
+      const rr = bottom ? r + 5 : r - 5;
+      const a0 = mid - span / 2, a1 = mid + span / 2;
+      const [sx, sy] = pt(bottom ? a1 : a0, rr);
+      const [ex, ey] = pt(bottom ? a0 : a1, rr);
+      const large = span > 180 ? 1 : 0;
+      const id = `${g.dataset.k}-${i}`;
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('id', id);
+      path.setAttribute('d', `M ${sx} ${sy} A ${rr} ${rr} 0 ${large} ${bottom ? 0 : 1} ${ex} ${ey}`);
+      path.setAttribute('fill', 'none');
+      const text = document.createElementNS(SVG_NS, 'text');
+      text.setAttribute('dominant-baseline', 'middle');
+      const tp = document.createElementNS(SVG_NS, 'textPath');
+      tp.setAttribute('href', `#${id}`);
+      tp.setAttribute('startOffset', '50%');
+      tp.setAttribute('text-anchor', 'middle');
+      tp.textContent = label;
+      text.appendChild(tp);
+      g.appendChild(path);
+      g.appendChild(text);
+    });
+  }
+
+  function drawSlotBoxes() {
+    const layer = $('#stSlots');
+    if (!layer) return;
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+    document.querySelectorAll('#stMap text[data-k]').forEach((el) => {
+      let bb;
+      try { bb = el.getBBox(); } catch (e) { return; }
+      if (!bb.width) return;
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', bb.x - 8); rect.setAttribute('y', bb.y - 5);
+      rect.setAttribute('width', bb.width + 16); rect.setAttribute('height', bb.height + 10);
+      rect.setAttribute('rx', 6);
+      rect.setAttribute('class', 'st-slot');
+      if (el.getAttribute('transform')) rect.setAttribute('transform', el.getAttribute('transform'));
+      layer.appendChild(rect);
+    });
+  }
+
+  function applyMapLabels() {
+    document.querySelectorAll('#stMap text[data-k]').forEach(renderTextSlot);
+    document.querySelectorAll('#stMap g.st-ring[data-k]').forEach(renderRing);
+    drawSlotBoxes();
+  }
+
+  let showSlots = false;
+  function setupMapEditing() {
+    const map = $('#stMap');
+    const btn = $('#btnStEdit');
+    if (!map) return;
+    migrateLegacyLabels();
+    applyMapLabels();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSlotBoxes);
+    map.querySelectorAll('[data-k]').forEach((el) => {
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', `แก้ข้อความ: ${slotValue(el).replace(/\n/g, ' ')}`);
+    });
+    if (btn) btn.addEventListener('click', () => {
+      showSlots = !showSlots;
+      btn.setAttribute('aria-pressed', String(showSlots));
+      btn.textContent = showSlots ? '✓ ซ่อนช่องข้อความ' : '✎ แสดงช่องข้อความ';
+      map.classList.toggle('st-editing', showSlots);
+    });
+    const openEditor = (el) => {
+      if (map.querySelector('.st-label-input')) return;
+      const k = el.dataset.k;
+      const box = el.getBoundingClientRect();
+      const host = map.getBoundingClientRect();
+      const ring = el.classList.contains('st-ring');
+      const input = document.createElement('textarea');
+      input.className = 'st-label-input';
+      input.value = slotValue(el);
+      input.rows = Math.max(2, input.value.split('\n').length + 1);
+      input.setAttribute('aria-label', 'แก้ข้อความ (Enter บันทึก, Shift+Enter ขึ้นบรรทัดใหม่)');
+      const w = ring ? 300 : Math.max(200, Math.min(320, box.width + 60));
+      const left = ring ? box.left + box.width / 2 - w / 2 : box.left - 8;
+      const top = ring ? box.top + box.height / 2 - 60 : box.top - 6;
+      input.style.width = `${w}px`;
+      input.style.left = `${Math.max(4, Math.min(left - host.left + map.scrollLeft, map.scrollWidth - w - 4))}px`;
+      input.style.top = `${Math.max(4, top - host.top + map.scrollTop)}px`;
+      let done = false;
+      const finish = (commit) => {
+        if (done) return;
+        done = true;
+        if (commit) {
+          const v = input.value.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
+          if (v && v !== slotDefault(el)) state.smartThink.labels[k] = v;
+          else delete state.smartThink.labels[k];
+          save();
+          applyMapLabels();
+          el.setAttribute('aria-label', `แก้ข้อความ: ${slotValue(el).replace(/\n/g, ' ')}`);
+        }
+        input.remove();
+        el.focus();
+      };
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true); }
+        if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      input.addEventListener('blur', () => finish(true));
+      map.appendChild(input);
+      input.focus();
+      input.select();
+    };
+    map.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-k]');
+      if (el) openEditor(el);
+    });
+    map.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.classList && e.target.classList.contains('st-label-input')) return;
+      const el = e.target.closest && e.target.closest('[data-k]');
+      if (el) { e.preventDefault(); openEditor(el); }
     });
   }
 
@@ -452,6 +662,7 @@
   }
   function renderSmartThink() {
     if (!$('#smartThink')) return;
+    if ($('#stMap') && $('#stMap').querySelector('[tabindex]')) applyMapLabels();
     renderSmartThinkNotes();
     syncEquationInputs();
   }
@@ -560,6 +771,7 @@
     renderOkrs();
     renderSmartThink();
     setupEquation();
+    setupMapEditing();
     if (window.Chart) { renderRadar(); renderLine(); }
     renderSim();
     setupModal();
