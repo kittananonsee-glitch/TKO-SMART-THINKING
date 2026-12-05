@@ -107,6 +107,22 @@ const DEFAULT_DATA = {
     }
   ],
 
+
+  // ⭐ TKO SMART THIN?K — แผนที่นำทางกรอบความคิดของ Mr.Kittanan
+  // notes: ช่องรายละเอียดที่พิมพ์เพิ่มได้ในหน้าเว็บ (text = ค่าเริ่มต้น)
+  // equation: ค่าเริ่มต้นของแถบเลื่อนในสมการชีวิต
+  smartThink: {
+    notes: [
+      { id: 'tko', title: 'TKO · จุดตัด 3 วง', prompt: 'Passion + Done + Pay', tone: 'red', text: '' },
+      { id: 'why', title: 'WHY · ทำไม', prompt: 'เหตุผลที่ทำ / ความหลงใหล', tone: 'purple', text: '' },
+      { id: 'how', title: 'HOW · อย่างไร', prompt: 'ทำสิ่งที่ชอบ → ทำได้จริง', tone: 'amber', text: '' },
+      { id: 'what', title: 'WHAT · อะไร', prompt: 'สุขภาพ + ท่องเที่ยว + แบ่งปัน', tone: 'blue', text: '' },
+      { id: 'path', title: 'LIFE PATH · เส้นทางชีวิต', prompt: 'เป้าหมาย 5 ปี / สิ่งใหม่ ไม่รู้จบ', tone: 'green', text: '' },
+      { id: 'skill', title: 'ความรู้ → ทักษะ', prompt: 'นามธรรม ↓ · รูปธรรม ↑', tone: 'white', text: '' }
+    ],
+    equation: { x: 100, r: 10, n: 10, focus: 7, patience: 7, time: 7, diverts: 3 }
+  },
+
   simulator: [
     {
       name: 'AI Building Energy', icon: 'building', status: 'ปกติ', statusTone: 'green',

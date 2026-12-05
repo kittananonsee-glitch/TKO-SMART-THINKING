@@ -66,10 +66,28 @@
       profile: d.profile || base.profile,
       stats: Array.isArray(d.stats) ? d.stats : base.stats,
       simulator: Array.isArray(d.simulator) ? d.simulator : base.simulator,
+      smartThink: normalizeSmartThink(d.smartThink, base.smartThink),
       okrs,
       metrics
     };
   }
+  // TKO SMART THIN?K: ใช้หัวข้อจาก data.js เสมอ แต่เก็บข้อความที่ผู้ใช้พิมพ์และค่าสมการไว้
+  const EQ_LIMITS = { x: [10, 1000], r: [1, 30], n: [1, 30], focus: [1, 10], patience: [1, 10], time: [1, 10], diverts: [1, 10] };
+  function normalizeSmartThink(st, base) {
+    const saved = st && typeof st === 'object' ? st : {};
+    const savedNotes = Array.isArray(saved.notes) ? saved.notes : [];
+    const notes = base.notes.map((n) => {
+      const hit = savedNotes.find((s) => s && s.id === n.id);
+      return { ...n, text: hit && typeof hit.text === 'string' ? hit.text : n.text };
+    });
+    const equation = {};
+    Object.entries(EQ_LIMITS).forEach(([k, [lo, hi]]) => {
+      const v = num(saved.equation && saved.equation[k]);
+      equation[k] = v === null ? base.equation[k] : Math.min(hi, Math.max(lo, v));
+    });
+    return { notes, equation };
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -344,6 +362,76 @@
     }, 3000);
   }
 
+  // ---------- TKO SMART THIN?K ----------
+  let noteTimer;
+  function renderSmartThinkNotes() {
+    const wrap = $('#stNotes');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    state.smartThink.notes.forEach((n) => {
+      const el = document.createElement('label');
+      el.className = 'st-note';
+      el.style.setProperty('--tone', n.tone === 'white' ? '#c7cfdd' : (TONES[n.tone] || TONES.blue));
+      el.innerHTML = `<span class="st-note-title">${esc(n.title)}</span>
+        <span class="st-note-prompt">${esc(n.prompt)}</span>
+        <textarea rows="4" placeholder="• พิมพ์รายละเอียดที่นี่…"></textarea>`;
+      const ta = el.querySelector('textarea');
+      ta.value = n.text || '';
+      ta.addEventListener('input', () => {
+        n.text = ta.value;
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(save, 400);
+      });
+      wrap.appendChild(el);
+    });
+  }
+
+  const fmtNum = (v) => v.toLocaleString('th-TH', { maximumFractionDigits: 1 });
+  function updateEquation() {
+    const e = state.smartThink.equation;
+    document.querySelectorAll('[data-out]').forEach((o) => { o.textContent = e[o.dataset.out]; });
+    const y = e.x * Math.pow(1 + e.r / 100, e.n);
+    $('#stY').textContent = fmtNum(y);
+    $('#stYMult').textContent = `เติบโต ${fmtNum(y / e.x)} เท่าจากจุดเริ่มต้น`;
+    $('#stBarsEnd').textContent = `ปีที่ ${e.n}`;
+    let bars = '';
+    for (let i = 0; i <= e.n; i++) {
+      const v = e.x * Math.pow(1 + e.r / 100, i);
+      bars += `<span style="height:${Math.max(2, (v / y) * 100)}%"></span>`;
+    }
+    $('#stBars').innerHTML = bars;
+    const w = e.focus + (e.patience * e.time) / e.diverts;
+    $('#stW').textContent = fmtNum(w);
+    $('#stWBar').style.width = `${Math.min(100, (w / 110) * 100)}%`;
+    let hint = 'สิ่งรบกวนยังต่ำ ความอดทนกับเวลากำลังทำงานเต็มที่';
+    if (e.diverts >= 6) hint = 'สิ่งรบกวนสูง กำลังหารพลังของความอดทนและเวลาให้เหลือน้อยลง ลองลด Diverts ดู';
+    else if (e.patience * e.time < 25) hint = 'ความอดทนหรือเวลายังน้อย ผลลัพธ์จึงพึ่งพา Focus เป็นหลัก';
+    $('#stWHint').textContent = hint;
+  }
+  function syncEquationInputs() {
+    const e = state.smartThink.equation;
+    document.querySelectorAll('[data-eq]').forEach((input) => {
+      input.value = e[input.dataset.eq];
+      input.style.setProperty('--val', `${((input.value - input.min) / (input.max - input.min)) * 100}%`);
+    });
+    updateEquation();
+  }
+  function setupEquation() {
+    document.querySelectorAll('[data-eq]').forEach((input) => {
+      input.addEventListener('input', () => {
+        state.smartThink.equation[input.dataset.eq] = Number(input.value);
+        input.style.setProperty('--val', `${((input.value - input.min) / (input.max - input.min)) * 100}%`);
+        updateEquation();
+      });
+      input.addEventListener('change', save);
+    });
+  }
+  function renderSmartThink() {
+    if (!$('#smartThink')) return;
+    renderSmartThinkNotes();
+    syncEquationInputs();
+  }
+
   // ---------- Record modal ----------
   function setupModal() {
     const modal = $('#recordModal');
@@ -419,6 +507,7 @@
     renderStats();
     renderTabs();
     renderOkrs();
+    renderSmartThink();
     if (window.Chart) { renderRadar(); renderLine(); }
   }
 
@@ -445,6 +534,8 @@
     renderStats();
     renderTabs();
     renderOkrs();
+    renderSmartThink();
+    setupEquation();
     if (window.Chart) { renderRadar(); renderLine(); }
     renderSim();
     setupModal();
