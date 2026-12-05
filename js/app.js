@@ -525,10 +525,11 @@
   }
 
   function drawSlotBoxes() {
-    const layer = $('#stSlots');
+    document.querySelectorAll('.st-editable').forEach((box) => {
+    const layer = box.querySelector('.st-slots');
     if (!layer) return;
     while (layer.firstChild) layer.removeChild(layer.firstChild);
-    document.querySelectorAll('#stMap text[data-k]').forEach((el) => {
+    box.querySelectorAll('text[data-k]').forEach((el) => {
       let bb;
       try { bb = el.getBBox(); } catch (e) { return; }
       if (!bb.width) return;
@@ -540,23 +541,24 @@
       if (el.getAttribute('transform')) rect.setAttribute('transform', el.getAttribute('transform'));
       layer.appendChild(rect);
     });
+    });
   }
 
   function applyMapLabels() {
-    document.querySelectorAll('#stMap text[data-k]').forEach(renderTextSlot);
-    document.querySelectorAll('#stMap g.st-ring[data-k]').forEach(renderRing);
+    document.querySelectorAll('.st-editable text[data-k]').forEach(renderTextSlot);
+    document.querySelectorAll('.st-editable g.st-ring[data-k]').forEach(renderRing);
     drawSlotBoxes();
   }
 
   let showSlots = false;
   function setupMapEditing() {
-    const map = $('#stMap');
+    const boxes = [...document.querySelectorAll('.st-editable')];
     const btn = $('#btnStEdit');
-    if (!map) return;
+    if (!boxes.length) return;
     migrateLegacyLabels();
     applyMapLabels();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSlotBoxes);
-    map.querySelectorAll('[data-k]').forEach((el) => {
+    document.querySelectorAll('.st-editable [data-k]').forEach((el) => {
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `แก้ข้อความ: ${slotValue(el).replace(/\n/g, ' ')}`);
@@ -565,9 +567,10 @@
       showSlots = !showSlots;
       btn.setAttribute('aria-pressed', String(showSlots));
       btn.textContent = showSlots ? '✓ ซ่อนช่องข้อความ' : '✎ แสดงช่องข้อความ';
-      map.classList.toggle('st-editing', showSlots);
+      boxes.forEach((b) => b.classList.toggle('st-editing', showSlots));
     });
     const openEditor = (el) => {
+      const map = el.closest('.st-editable');
       if (map.querySelector('.st-label-input')) return;
       const k = el.dataset.k;
       const box = el.getBoundingClientRect();
@@ -608,15 +611,17 @@
       input.focus();
       input.select();
     };
-    map.addEventListener('click', (e) => {
-      const el = e.target.closest('[data-k]');
-      if (el) openEditor(el);
-    });
-    map.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      if (e.target.classList && e.target.classList.contains('st-label-input')) return;
-      const el = e.target.closest && e.target.closest('[data-k]');
-      if (el) { e.preventDefault(); openEditor(el); }
+    boxes.forEach((map) => {
+      map.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-k]');
+        if (el) openEditor(el);
+      });
+      map.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target.classList && e.target.classList.contains('st-label-input')) return;
+        const el = e.target.closest && e.target.closest('[data-k]');
+        if (el) { e.preventDefault(); openEditor(el); }
+      });
     });
   }
 
@@ -662,7 +667,7 @@
   }
   function renderSmartThink() {
     if (!$('#smartThink')) return;
-    if ($('#stMap') && $('#stMap').querySelector('[tabindex]')) applyMapLabels();
+    if (document.querySelector('.st-editable [tabindex]')) applyMapLabels();
     renderSmartThinkNotes();
     syncEquationInputs();
   }
