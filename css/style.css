@@ -184,22 +184,33 @@ input[type="range"]::-moz-range-thumb {
 .st-kicker { color: #f08aa0; font-size: .76rem; }
 .st-title { font-size: 1.6rem; font-weight: 700; letter-spacing: .5px; }
 .st-q, .st-red { color: #fb5c70; fill: #fb5c70; }
+.st-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pill-st { font-size: .78rem; color: #f08aa0; border: 1px solid #6b2a3c; background: rgba(251,92,112,.08); padding: 3px 12px; border-radius: 99px; }
-.st-map { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px; padding: 8px; overflow-x: auto; }
+.st-map { position: relative; background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px; padding: 8px; overflow-x: auto; }
 .st-map svg { display: block; width: 100%; min-width: 640px; height: auto; }
 .st-line line { stroke: #c7cfdd; stroke-width: 2.5; stroke-linecap: round; }
 .st-line .st-past { stroke: #fb5c70; stroke-dasharray: 8 7; opacity: .55; }
 .st-line .st-endless { stroke-dasharray: 3 11; }
-.st-line .st-arrow { stroke: #fb5c70; stroke-width: 2; stroke-dasharray: 6 6; }
-.st-dot circle { fill: #fb5c70; }
-.st-what { fill: rgba(59,130,246,.10); stroke: #4a5a7d; stroke-width: 2.5; }
-.st-how { fill: rgba(251,191,36,.10); stroke: #4a5a7d; stroke-width: 2.5; }
-.st-why { fill: #101a2c; stroke: #4a5a7d; stroke-width: 2.5; }
+.st-line .st-arrow { stroke: #f26b1d; stroke-width: 2; stroke-dasharray: 6 6; }
+.st-letter { fill: none; stroke: url(#stGrad); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.st-node { fill: #f26b1d; stroke: var(--bg); stroke-width: 3; }
+.st-orange, .st-txt .st-orange { color: #f7894a; fill: #f7894a; }
+.st-brand line { stroke: #f26b1d; stroke-width: 3; stroke-linecap: round; }
+.st-brand-a { fill: #e6eaf2; font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+.st-brand-b { fill: #aeb8c9; font-size: 13px; font-weight: 600; letter-spacing: 2px; }
+.st-txt .st-opp { fill: #34d399; }
+.st-txt .st-risk { fill: #fb5c70; }
+.st-txt .st-sm { font-size: 13px; }
+.st-txt .st-lg { font-size: 16px; }
+.st-tagline { fill: #8e9ab0; font-size: 15px; letter-spacing: 1.5px; }
+.st-what { fill: rgba(59,130,246,.08); stroke: #f26b1d; stroke-width: 10; }
+.st-how { fill: rgba(251,191,36,.07); stroke: #f26b1d; stroke-width: 10; }
+.st-why { fill: #101a2c; stroke: #f26b1d; stroke-width: 10; }
 .st-v { stroke-width: 2; }
 .st-v-passion { fill: rgba(251,92,112,.22); stroke: #fb5c70; }
 .st-v-done { fill: rgba(96,165,250,.22); stroke: #60a5fa; }
 .st-v-pay { fill: rgba(52,211,153,.20); stroke: #34d399; }
-.st-core { fill: #e0456a; stroke: #0d1524; stroke-width: 3; }
+.st-core { fill: #f26b1d; stroke: #0d1524; stroke-width: 3; }
 .st-core-t { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; letter-spacing: 1px; }
 .st-txt text { fill: #e6eaf2; font-size: 13px; }
 .st-txt .st-h { font-size: 22px; font-weight: 700; }
@@ -216,12 +227,46 @@ input[type="range"]::-moz-range-thumb {
 .st-badges text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; }
 .st-bd-why { fill: #e0456a; } .st-bd-how { fill: #b7791f; } .st-bd-what { fill: #2f6fe0; }
 
+/* fillable map text */
+.st-map [data-k] { cursor: pointer; }
+.st-map [data-k]:hover, .st-map [data-k]:focus { outline: none; }
+.st-map text[data-k]:hover tspan, .st-map text[data-k]:focus tspan, .st-ring:hover text, .st-ring:focus text { fill: #ffd2b8; }
+.st-txt .st-line-main { font-weight: 600; font-size: 14px; }
+.st-txt .st-line-sub { font-weight: 400; font-size: 12px; fill: #aeb8c9; }
+.st-txt .st-lg .st-line-main { font-size: 16px; }
+.st-txt .st-small .st-line-main { font-size: 11px; font-weight: 400; }
+.st-txt .st-opp .st-line-main { fill: #34d399; }
+.st-txt .st-risk .st-line-main { fill: #fb5c70; }
+.st-txt .st-orange .st-line-main { fill: #f7894a; }
+.st-txt .st-passion .st-line-main { fill: #ff8fa0; font-size: 15px; }
+.st-txt .st-done .st-line-main { fill: #8cc0ff; font-size: 15px; }
+.st-txt .st-pay .st-line-main { fill: #5fe3b0; font-size: 15px; }
+.st-txt .st-title-t .st-line-main { font-size: 28px; font-weight: 700; fill: url(#stGrad); letter-spacing: .5px; }
+.st-ring text { font-size: 13px; font-weight: 500; }
+.st-ring-what text { fill: #9cc2ff; }
+.st-ring-how text { fill: #fcd571; }
+.st-slot { display: none; fill: rgba(255,255,255,.025); stroke: rgba(247,137,74,.55); stroke-width: 1.2; stroke-dasharray: 5 4; pointer-events: none; }
+.st-map.st-editing .st-slot { display: block; }
+.st-badges rect { stroke: var(--bg); stroke-width: 2; }
+#btnStEdit[aria-pressed="true"] { background: #f26b1d; border-color: #f26b1d; color: #fff; }
+.st-edit-hint { font-size: .76rem; color: var(--muted); margin-top: -8px; }
+.st-label-input { position: absolute; z-index: 5; font: inherit; font-size: .85rem; line-height: 1.45; color: var(--text); background: var(--card-2); border: 1px solid #f26b1d; border-radius: 8px; padding: 6px 10px; resize: vertical; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.st-label-input:focus { outline: none; }
+
 .st-notes-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin-top: 4px; }
 .st-sub-title { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 600; }
 .st-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .st-note { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--tone); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+.st-note-top { display: flex; align-items: center; gap: 6px; }
+.st-note-title, .st-note-prompt { font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin-left: -6px; width: 100%; }
 .st-note-title { font-weight: 600; font-size: .9rem; }
 .st-note-prompt { color: var(--muted); font-size: .76rem; }
+.st-note-title:hover, .st-note-prompt:hover { border-color: var(--border); }
+.st-note-title:focus, .st-note-prompt:focus { border-color: var(--blue); background: var(--bg); outline: none; }
+.st-note-del { flex: none; background: none; border: 0; color: var(--dim); font-size: 1.1rem; line-height: 1; padding: 4px 6px; border-radius: 6px; }
+.st-note-del:hover { color: var(--red); background: rgba(251,92,112,.1); }
+.st-note-add { border: 1px dashed var(--border); border-radius: 10px; background: transparent; color: var(--muted); min-height: 160px; display: grid; place-items: center; font-size: .9rem; }
+.st-note-add:hover { color: var(--text); border-color: #f26b1d; }
 .st-note textarea { font: inherit; font-size: .84rem; color: var(--text); background: var(--bg); border: 1px solid var(--border-soft); border-radius: 8px; padding: 8px 10px; min-height: 92px; resize: vertical; margin-top: 4px; }
 .st-note textarea:focus { border-color: var(--blue); outline: none; }
 
