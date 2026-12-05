@@ -1,4 +1,4 @@
-# 🧭 TKO Life Remaining Strategy Plan
+# 🧭 TKO SMART THINKING
 
 แผนยุทธศาสตร์ชีวิต 50 → 65 ปี (2024 - 2039) ในรูปแบบ Dashboard บนเว็บ
 ติดตามเป้าหมาย 4 ด้าน คือ การเงิน, การงาน & AI/IoT, สุขภาพกาย/จิต และครอบครัว
