@@ -63,8 +63,9 @@
     }));
     return {
       version: 1,
-      profile: d.profile || base.profile,
-      stats: Array.isArray(d.stats) ? d.stats : base.stats,
+      // ชื่อแผนและการ์ดเป้าหมายแก้ใน data.js เท่านั้น จึงใช้ค่าจาก data.js เสมอ
+      profile: base.profile,
+      stats: base.stats,
       simulator: Array.isArray(d.simulator) ? d.simulator : base.simulator,
       smartThink: normalizeSmartThink(d.smartThink, base.smartThink),
       okrs,
@@ -126,8 +127,31 @@
   }
 
   // ---------- Stat cards ----------
+  const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const thDate = (d) => `${d.getDate()} ${TH_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+  // อายุจริงจากวันเกิด: ปี + เดือน และความคืบหน้าในช่วง ageFrom → ageTo
+  function ageStat(s) {
+    const [y, m, d] = s.age.birthDate.split('-').map(Number);
+    const birth = new Date(y, m - 1, d);
+    const now = new Date();
+    let months = (now.getFullYear() - y) * 12 + (now.getMonth() - (m - 1));
+    if (now.getDate() < d) months -= 1;
+    const years = Math.floor(months / 12);
+    const rem = months % 12;
+    const start = new Date(y + s.age.ageFrom, m - 1, d);
+    const end = new Date(y + s.age.ageTo, m - 1, d);
+    const pct = Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
+    return {
+      ...s,
+      value: rem ? `${years} ปี ${rem} เดือน` : `${years} ปี`,
+      progress: { label: `ระยะทางถึง ${s.age.ageTo} ปี (${thDate(end)})`, percent: Math.round(pct * 10) / 10 },
+      title: `เกิด ${thDate(birth)}`
+    };
+  }
+
   function renderStats() {
-    $('#stats').innerHTML = state.stats.map((s) => {
+    $('#stats').innerHTML = state.stats.map((raw) => {
+      const s = raw.age && raw.age.birthDate ? ageStat(raw) : raw;
       const tone = TONES[s.tone] || TONES.blue;
       const bottom = s.progress
         ? `<div class="stat-progress">
@@ -136,7 +160,7 @@
            </div>`
         : `<p class="stat-sub">${esc(s.sub)}</p>`;
       return `<article class="card stat" style="--tone:${tone}">
-          <p class="stat-label">${esc(s.label)}</p>
+          <p class="stat-label">${esc(s.label)}${s.title ? ` · ${esc(s.title)}` : ''}</p>
           <p class="stat-value tone-${esc(s.valueTone || s.tone)}">${esc(s.value)}</p>
           <span class="stat-icon">${icon(s.icon)}</span>
           ${bottom}

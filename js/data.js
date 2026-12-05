@@ -8,8 +8,8 @@ const DEFAULT_DATA = {
   version: 1,
 
   profile: {
-    title: 'TKO Life Remaining Strategy Plan',
-    subtitle: 'แผนยุทธศาสตร์ชีวิต 50 → 65 ปี (2024 - 2039)',
+    title: 'TKO SMART LIFE & THINKING FRAMEWORK Ver1.0',
+    subtitle: 'แผนยุทธศาสตร์ชีวิต 50-60 ปี (2026-2036)',
     headerGoals: [
       { label: 'เป้าหมายเกษียณ', value: 'อายุ 55 (5 ปี)', tone: 'green' },
       { label: 'ทำงานต่อเนื่อง', value: 'อายุ 65+ ปี', tone: 'blue' }
@@ -18,8 +18,10 @@ const DEFAULT_DATA = {
 
   stats: [
     {
-      label: 'วัยปัจจุบัน', value: '50 ปี', icon: 'user', tone: 'blue', valueTone: 'white',
-      progress: { label: 'ระยะทางถึง 65 ปี', percent: 33.3 }
+      // อายุคำนวณอัตโนมัติจากวันเกิด (ค.ศ. ปี-เดือน-วัน) — 10/9/2519 = 10 ก.ย. 1976
+      // แถบความคืบหน้านับจากอายุ ageFrom ถึง ageTo
+      label: 'วัยปัจจุบัน', icon: 'user', tone: 'blue', valueTone: 'white',
+      age: { birthDate: '1976-09-10', ageFrom: 50, ageTo: 60 }
     },
     {
       label: 'เป้าหมายหนี้ผ่อนบ้าน', value: '≤ 20,000 ฿/ม.', icon: 'wallet', tone: 'green',
