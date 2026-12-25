@@ -126,6 +126,32 @@ const DEFAULT_DATA = {
     equation: { x: 100, r: 10, n: 10, focus: 7, patience: 7, time: 7, diverts: 3 }
   },
 
+
+  // 🎯 Goal Life 8 Perspective — เป้าหมายชีวิต 8 มุมมอง (จากภาพร่างของ Mr.Kittanan)
+  // no = ลำดับความสำคัญ, cells = 4 ขั้น (บนสุด = ขั้นสูงสุด) แต่ละขั้นมี 2 เป้าหมาย [บนซ้าย, ล่างขวา]
+  // ช่องว่าง "" = ยังไม่ได้กรอก (พิมพ์เพิ่มได้ในหน้าเว็บ)
+  goals8: {
+    rows: ['ขั้นที่ 4 · เป้าหมายสูงสุด', 'ขั้นที่ 3', 'ขั้นที่ 2', 'ขั้นที่ 1 · เริ่มต้น'],
+    perspectives: [
+      { id: 'travel', no: 7, name: 'ท่องเที่ยว', tone: 'blue',
+        cells: [['', ''], ['', ''], ['เที่ยวภาคเหนือ', ''], ['เที่ยวกระบี่ / ภาคใต้', '']] },
+      { id: 'family', no: 5, name: 'ครอบครัว', tone: 'purple',
+        cells: [['ซื้อที่ดิน 10 ไร่', ''], ['ซื้อที่ดิน 5 ไร่', ''], ['ซื้อที่ดิน 3 ไร่', '140,000'], ['ซื้อที่ดิน 2 ไร่', '140,000']] },
+      { id: 'work', no: 3, name: 'งาน', tone: 'amber',
+        cells: [['Deputy CEO', 'Owner'], ['Deputy MD', 'Mini Project'], ['Director', 'Consult'], ['Senior Assistant', 'Freelance']] },
+      { id: 'health', no: 1, name: 'สุขภาพ', tone: 'red',
+        cells: [['รอบเอว 70', 'น้ำหนัก 100'], ['รอบเอว 75', 'น้ำหนัก 110'], ['รอบเอว 80', 'น้ำหนัก 115'], ['รอบเอว 85', 'น้ำหนัก 120']] },
+      { id: 'skill', no: 2, name: 'ทักษะ', tone: 'green',
+        cells: [['Code + AI', 'Native English'], ['No code AI', 'Write Clear'], ['Web App', 'Speak Clear'], ['', 'Listen Clear']] },
+      { id: 'money', no: 4, name: 'เงิน', tone: 'green',
+        cells: [['', ''], ['', ''], ['', ''], ['', '']] },
+      { id: 'social', no: 6, name: 'สังคม', tone: 'blue',
+        cells: [['', ''], ['', ''], ['', ''], ['', '']] },
+      { id: 'share', no: 8, name: 'แบ่งปัน', tone: 'purple',
+        cells: [['', ''], ['', ''], ['', 'Academy'], ['', 'Training Center']] }
+    ]
+  },
+
   simulator: [
     {
       name: 'AI Building Energy', icon: 'building', status: 'ปกติ', statusTone: 'green',

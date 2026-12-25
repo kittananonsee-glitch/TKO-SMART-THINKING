@@ -68,12 +68,30 @@
       stats: base.stats,
       simulator: Array.isArray(d.simulator) ? d.simulator : base.simulator,
       smartThink: normalizeSmartThink(d.smartThink, base.smartThink),
+      goals8: normalizeGoals8(d.goals8, base.goals8),
       okrs,
       metrics
     };
   }
   // TKO SMART THIN?K: ช่องรายละเอียด (แก้หัวข้อ/เพิ่ม/ลบได้), ค่าสมการ และข้อความในแผนที่ที่ผู้ใช้แก้
   const EQ_LIMITS = { x: [10, 1000], r: [1, 30], n: [1, 30], focus: [1, 10], patience: [1, 10], time: [1, 10], diverts: [1, 10] };
+  // Goal Life 8 Perspective: ใช้ 8 ด้านและลำดับจาก data.js แต่เก็บชื่อ ลำดับ และข้อความที่ผู้ใช้พิมพ์
+  function normalizeGoals8(g, base) {
+    const saved = g && typeof g === 'object' ? g : {};
+    const rows = base.rows.map((r, i) => (Array.isArray(saved.rows) && typeof saved.rows[i] === 'string' ? saved.rows[i] : r));
+    const savedP = Array.isArray(saved.perspectives) ? saved.perspectives : [];
+    const perspectives = base.perspectives.map((p) => {
+      const hit = savedP.find((x) => x && x.id === p.id) || {};
+      const cells = p.cells.map((pair, i) => {
+        const sp = Array.isArray(hit.cells) && Array.isArray(hit.cells[i]) ? hit.cells[i] : pair;
+        return [String(sp[0] ?? ''), String(sp[1] ?? '')];
+      });
+      const no = num(hit.no);
+      return { ...p, name: typeof hit.name === 'string' ? hit.name : p.name, no: no !== null && no >= 1 && no <= 8 ? no : p.no, cells };
+    });
+    return { rows, perspectives, sorted: saved.sorted === true };
+  }
+
   const NOTE_TONES = ['red', 'purple', 'amber', 'blue', 'green', 'white'];
   function normalizeSmartThink(st, base) {
     const saved = st && typeof st === 'object' ? st : {};
@@ -392,6 +410,58 @@
         if (node) node.innerHTML = formatMetric(m, live[i]);
       });
     }, 3000);
+  }
+
+  // ---------- Goal Life 8 Perspective ----------
+  let g8Timer;
+  const g8Save = () => { clearTimeout(g8Timer); g8Timer = setTimeout(save, 400); };
+  function g8Count() {
+    const all = state.goals8.perspectives.flatMap((p) => p.cells.flat());
+    const filled = all.filter((t) => t.trim()).length;
+    $('#g8Count').textContent = `กรอกแล้ว ${filled} / ${all.length} เป้าหมาย`;
+  }
+  function renderGoals8() {
+    const table = $('#g8Table');
+    if (!table) return;
+    const g = state.goals8;
+    const cols = g.sorted ? [...g.perspectives].sort((a, b) => a.no - b.no) : g.perspectives;
+    const btn = $('#btnG8Order');
+    btn.setAttribute('aria-pressed', String(g.sorted));
+    btn.textContent = g.sorted ? 'เรียงตามภาพร่าง' : 'เรียงตามลำดับความสำคัญ 1→8';
+    const tone = (p) => (p.tone === 'white' ? '#c7cfdd' : TONES[p.tone] || TONES.blue);
+    table.innerHTML = `<thead><tr><th class="g8-corner" scope="col">ขั้น ↓ / ด้าน →</th>${cols.map((p) => `
+      <th scope="col" style="--tone:${tone(p)}"><div class="g8-head">
+        <span class="g8-no" title="ลำดับความสำคัญ">${p.no}</span>
+        <input class="g8-name" type="text" data-p="${esc(p.id)}" aria-label="ชื่อด้านที่ ${p.no}">
+      </div></th>`).join('')}</tr></thead>
+      <tbody>${g.rows.map((r, ri) => `<tr>
+        <th scope="row"><textarea class="g8-row" rows="2" data-row="${ri}" aria-label="ชื่อขั้นที่ ${4 - ri}"></textarea></th>
+        ${cols.map((p) => `<td class="g8-cell">
+          <textarea class="g8-a" data-p="${esc(p.id)}" data-r="${ri}" data-s="0" placeholder="+ เป้าหมาย" aria-label="${esc(p.name)} ${esc(r)} เป้าหมายที่ 1"></textarea>
+          <textarea class="g8-b" data-p="${esc(p.id)}" data-r="${ri}" data-s="1" placeholder="+ เป้าหมาย" aria-label="${esc(p.name)} ${esc(r)} เป้าหมายที่ 2"></textarea>
+        </td>`).join('')}
+      </tr>`).join('')}</tbody>`;
+    const byId = (id) => g.perspectives.find((p) => p.id === id);
+    table.querySelectorAll('.g8-name').forEach((el) => {
+      const p = byId(el.dataset.p);
+      el.value = p.name;
+      el.addEventListener('input', () => { p.name = el.value; g8Save(); });
+    });
+    table.querySelectorAll('.g8-row').forEach((el) => {
+      el.value = g.rows[+el.dataset.row];
+      el.addEventListener('input', () => { g.rows[+el.dataset.row] = el.value; g8Save(); });
+    });
+    table.querySelectorAll('.g8-cell textarea').forEach((el) => {
+      const p = byId(el.dataset.p);
+      el.value = p.cells[+el.dataset.r][+el.dataset.s];
+      el.addEventListener('input', () => { p.cells[+el.dataset.r][+el.dataset.s] = el.value; g8Save(); g8Count(); });
+    });
+    g8Count();
+  }
+  function setupGoals8() {
+    const btn = $('#btnG8Order');
+    if (!btn) return;
+    btn.addEventListener('click', () => { state.goals8.sorted = !state.goals8.sorted; save(); renderGoals8(); });
   }
 
   // ---------- TKO SMART THIN?K ----------
@@ -748,6 +818,7 @@
     renderTabs();
     renderOkrs();
     renderSmartThink();
+    renderGoals8();
     if (window.Chart) { renderRadar(); renderLine(); }
   }
 
@@ -779,6 +850,8 @@
     setupMapEditing();
     if (window.Chart) { renderRadar(); renderLine(); }
     renderSim();
+    renderGoals8();
+    setupGoals8();
     setupModal();
     setupDataActions();
   }
